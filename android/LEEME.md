@@ -10,7 +10,7 @@ Base armada el 28/10 para que Nicolás construya encima las HU de la app (HU-12,
 | Inyección de dependencias | **Koin** 4 | `commonMain/di` |
 | API | **Ktor** 3 (OkHttp en Android, Darwin en iOS) + plugin Auth (bearer) | `commonMain/datos/remoto` |
 | Base local | **Room KMP** 2.7 + SQLite empaquetado | `commonMain/datos/local` |
-| Envío en segundo plano | WorkManager (Android) · tarea de fondo de iOS (pendiente) | `androidMain` / `iosMain` |
+| Envío en segundo plano | WorkManager (Android) · BGAppRefreshTask (iOS) | `androidMain` / `iosMain` |
 | Pruebas | kotlin.test + Ktor MockEngine, sin base ni servidor | `commonTest` |
 
 ## Capas (Clean Architecture)
@@ -107,27 +107,41 @@ usa la IP de tu PC o la URL del ambiente de pruebas (botón «Servidor» en la p
 ```
 
 **iOS (solo en una Mac con Xcode 16+).** Apple solo permite compilar para iPhone desde macOS: en Windows se
-programa todo (el código es el mismo) pero el iPhone se prueba en una Mac.
+programa todo (el código es el mismo) pero el iPhone se prueba en una Mac. **Estado: implementado, sin compilar ni
+probar** (el equipo no tiene Mac).
 
-1. En Xcode: *File → New → Project → iOS App* (SwiftUI), nombre `iosApp`, guárdalo en `android/iosApp/`.
-2. Reemplaza los dos archivos Swift por los de `iosApp/iosApp/` y agrega al `Info.plist` lo de
-   `Info.plist.fragmento.md`.
-3. En *Build Phases* agrega, antes de *Compile Sources*, un *Run Script*:
-   `cd "$SRCROOT/.." && ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode`
-4. En *Build Settings → Framework Search Paths*:
-   `$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)`
-5. Corre en el simulador. El simulador ve la API de la Mac como `http://localhost:8000`.
+Lo nativo de iOS ya está escrito en `composeApp/src/iosMain/.../plataforma`:
 
-Alternativa más corta: generar un proyecto con el asistente oficial de Kotlin Multiplatform (kmp.jetbrains.com)
-y copiar su carpeta `iosApp/`; los archivos Swift de aquí lo reemplazan.
+| Capacidad | iOS | Equivale en Android a |
+|---|---|---|
+| Leer el QR de la factura | AVFoundation (`AVCaptureMetadataOutput`) · `LectorQr.ios.kt` | CameraX + ZXing |
+| Permiso de cámara y foto de la guía | `AVCaptureDevice.requestAccess` + `UIImagePickerController` · `CamaraPlataforma.ios.kt` | permiso CAMERA + TakePicture |
+| Huella / cara | Face ID o Touch ID con LocalAuthentication; la contraseña en el Keychain con `biometryCurrentSet` · `BiometriaPlataforma.ios.kt` | BiometricPrompt + Keystore |
+| Candado al salir y volver | notificaciones de segundo plano · `CicloDeVida.ios.kt` | ciclo de vida ON_STOP/ON_START |
+| Envío sin señal en segundo plano | `BGAppRefreshTask` · `Sincronizacion.ios.kt` | WorkManager |
+| Token de la sesión | Keychain · `AlmacenSeguro.ios.kt` | Keystore |
+
+Los permisos y textos de uso están en `iosApp/iosApp/Info.plist` (`NSCameraUsageDescription`,
+`NSFaceIDUsageDescription`, `BGTaskSchedulerPermittedIdentifiers`): sin ellos iOS cierra la app al pedir el permiso.
+
+Para compilar en una Mac:
+
+```bash
+brew install xcodegen
+cd android/iosApp && xcodegen          # genera iosApp.xcodeproj desde project.yml
+open iosApp.xcodeproj                  # Signing & Capabilities: elegir tu Apple ID; luego ▶ en un iPhone
+```
+
+`project.yml` ya trae el *Run Script* que compila el framework de Kotlin (`embedAndSignAppleFrameworkForXcode`) y la
+ruta del framework. En el simulador no hay cámara ni Face ID real: el lector dice «no disponible» y Face ID se
+simula desde *Features › Face ID*. El simulador ve la API de la Mac como `http://localhost:8000`.
 
 ## Lo que queda para que HT-05 cumpla su DoD
 
 - [ ] Instalarla en un **celular real** e iniciar sesión contra la API (ambiente de pruebas, HT-01).
 - [ ] Probar en **modo avión**: registrar, cerrar la app, recuperar señal y ver que se envía (WorkManager).
 - [ ] Generar el APK de pruebas desde el repositorio (ya compila: `assembleDebug`).
-- [ ] iOS: compilar en una Mac y anotar el resultado en la bitácora (incluye `AlmacenSeguroIos`, el Keychain, escrito sin Mac).
-- [ ] iOS: registrar la tarea de fondo (`BGAppRefreshTask`) que llame a `RepositorioSalidas.sincronizar()` y `RepositorioRegistros.sincronizar()`.
+- [ ] iOS: compilar en una Mac y probar en un iPhone (todo `iosMain` está escrito sin Mac): QR, foto, Face ID, Keychain y envío en segundo plano.
 
 ## Reglas para quien siga
 

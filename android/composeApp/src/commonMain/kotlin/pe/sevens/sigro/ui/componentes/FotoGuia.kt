@@ -30,7 +30,7 @@ import pe.sevens.sigro.plataforma.rememberCamara
  *  - sin preguntar / concedido → «Tomar foto de la guía» (el primer toque abre el diálogo del sistema);
  *  - denegado → se explica para qué sirve y se puede volver a pedir;
  *  - denegado para siempre → el diálogo ya no aparece: botón a Ajustes y «Ya lo activé» para releer;
- *  - no disponible (iOS, escritorio o equipo sin cámara) → se dice y no se ofrece el botón.
+ *  - no disponible (escritorio, simulador de iOS o equipo sin cámara) → se dice y no se ofrece el botón.
  */
 @Composable
 fun SeccionFotoGuia(nombreArchivo: String, foto: String?, alCambiarFoto: (String?) -> Unit) {

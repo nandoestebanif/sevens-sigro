@@ -1,0 +1,36 @@
+# Proyecto de Xcode de SIGRO, descrito en texto (XcodeGen): en una Mac,
+#   brew install xcodegen && cd android/iosApp && xcodegen
+# genera iosApp.xcodeproj sin tocar Xcode a mano. Luego: abrir iosApp.xcodeproj › elegir un iPhone › ▶.
+name: iosApp
+options:
+  bundleIdPrefix: pe.sevens
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.2.3"
+    CURRENT_PROJECT_VERSION: "20"
+targets:
+  iosApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: iosApp
+    settings:
+      base:
+        PRODUCT_NAME: SIGRO
+        PRODUCT_BUNDLE_IDENTIFIER: pe.sevens.sigro
+        INFOPLIST_FILE: iosApp/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: "$(inherited) -framework ComposeApp"
+        # firma: elegir el equipo (Apple ID) en Xcode › Signing & Capabilities
+        CODE_SIGN_STYLE: Automatic
+    preBuildScripts:
+      - name: Compilar ComposeApp (Kotlin)
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode
