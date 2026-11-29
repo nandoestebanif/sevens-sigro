@@ -3,7 +3,7 @@ package pe.sevens.sigro.dominio
 /*
  * Capacidad nativa: la cámara, para fotografiar la guía de remisión al recibir una compra (HU-35).
  * El dominio solo conoce esta interfaz; cada plataforma la implementa (androidMain: permiso CAMERA +
- * intent de cámara del sistema; iOS y escritorio: «no disponible»). Ninguna clase de Android entra aquí.
+ * intent de cámara del sistema; iosMain: AVFoundation + UIImagePickerController; escritorio: «no disponible»). Ninguna clase de Android entra aquí.
  */
 
 /** Los estados del permiso que la pantalla resuelve, cada uno con su propio mensaje. */
@@ -16,7 +16,7 @@ enum class PermisoCamara {
     DENEGADO,
     /** «No volver a preguntar»: el sistema ya no muestra el diálogo; solo se activa desde Ajustes. */
     DENEGADO_PARA_SIEMPRE,
-    /** La plataforma no tiene cámara integrada en esta versión (iOS, escritorio). */
+    /** La plataforma no tiene cámara (escritorio, simulador de iOS o equipo sin cámara). */
     NO_DISPONIBLE,
 }
 
@@ -53,7 +53,7 @@ fun estadoPermiso(concedido: Boolean, yaSePregunto: Boolean, sistemaPermiteExpli
     else -> PermisoCamara.DENEGADO_PARA_SIEMPRE
 }
 
-/** Implementación para plataformas sin cámara integrada todavía (iOS y escritorio). */
+/** Implementación para plataformas sin cámara (escritorio). */
 object CamaraNoDisponible : Camara {
     override fun permiso() = PermisoCamara.NO_DISPONIBLE
     override suspend fun pedirPermiso() = PermisoCamara.NO_DISPONIBLE

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- SIGRO · iOS. Sin las claves de uso (NSCameraUsageDescription, NSFaceIDUsageDescription) iOS cierra la app al pedir el permiso. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>es</string>
+	<key>CFBundleDisplayName</key>
+	<string>SIGRO</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+
+	<!-- Compose Multiplatform lo exige en iOS (120 Hz en ProMotion) -->
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+
+	<!-- Permisos: el texto es lo que la persona lee en el diálogo del sistema -->
+	<key>NSCameraUsageDescription</key>
+	<string>SIGRO usa la cámara para leer el código QR de la factura y fotografiar la guía de remisión al recibir material.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>SIGRO usa Face ID para abrir la app y volver a entrar sin escribir tu contraseña.</string>
+
+	<!-- Envío de lo registrado sin señal cuando iOS despierte la app (BGAppRefreshTask) -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>pe.sevens.sigro.enviar</string>
+	</array>
+
+	<!-- Solo desarrollo: http hacia la API local de la Mac. El ambiente de pruebas va por https. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+</dict>
+</plist>
